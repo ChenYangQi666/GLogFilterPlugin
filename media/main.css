@@ -1,0 +1,172 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 680px) auto;
+  column-gap: 16px;
+  align-items: start;
+  padding: 10px 12px 4px;
+}
+
+.input-wrap {
+  grid-column: 2;
+  position: relative;
+}
+
+input {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #3c3c3c;
+  border-radius: 2px;
+  background: #3c3c3c;
+  color: #d4d4d4;
+  font-size: 13px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #007fd4;
+}
+
+.history {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 30px;
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #252526;
+  border: 1px solid #007fd4;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.history.visible {
+  display: block;
+}
+
+.history button {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: #d4d4d4;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.history button:hover,
+.history button.active {
+  background: #094771;
+}
+
+.update {
+  grid-column: 3;
+  justify-self: end;
+  height: 28px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 2px;
+  background: #0e639c;
+  color: #ffffff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.update:hover {
+  background: #1177bb;
+}
+
+.error {
+  grid-column: 2;
+  min-height: 18px;
+  margin: 4px 0 0;
+  color: #f48771;
+  font-size: 12px;
+}
+
+.list {
+  flex: 1;
+  overflow: auto;
+  background: #1e1e1e;
+  font-family: Menlo, Consolas, "Courier New", monospace;
+  font-size: 12px;
+}
+
+.spacer {
+  width: max-content;
+  min-width: 100%;
+}
+
+.row {
+  height: 20px;
+  line-height: 20px;
+  white-space: pre;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: #2a2d2e;
+}
+
+.line-no {
+  display: inline-block;
+  width: 4.5rem;
+  margin-right: 12px;
+  color: #858585;
+  text-align: right;
+}
+
+/* Android Studio Darcula Logcat 正文色：LOGCAT_V2_MESSAGE_* */
+.row.V {
+  color: #bbbbbb;
+}
+
+.row.D {
+  color: #299999;
+}
+
+.row.I {
+  color: #abc023;
+}
+
+.row.W {
+  color: #bbb529;
+}
+
+.row.E,
+.row.A {
+  color: #ff6b68;
+}
+
+.footer {
+  height: 26px;
+  padding: 0 12px;
+  border-top: 1px solid #2b2b2b;
+  color: #858585;
+  font-size: 12px;
+  line-height: 26px;
+}

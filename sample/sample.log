@@ -1,0 +1,9 @@
+2026-11-23 15:45:00.455 [tid-478393048640 safelog-writer] [I] OrderConfig syncListOrder() 已登
+2026-11-23 15:45:00.455 [tid-478393048640 safelog-writer] [I] OrderConfig generateServiceSortList 房间
+2026-11-23 15:45:00.456 [tid-482215575632 com.govee.home] [I] AccountSecureStore loadAccount 命中内存缓存
+2026-11-23 15:45:00.456 [tid-1 main] [W] GlobalCache 取出 key=account
+2026-11-23 15:45:00.457 [tid-1 main] [E] OrderConfig 写入失败
+java.lang.IllegalStateException: boom
+	at com.govee.OrderConfig.write(OrderConfig.kt:80)
+2026-11-23 15:45:00.458[tid-9 worker]	[I]	DeviceInfoManager updateCache
+2026-11-23 15:45:00.459 [tid-9 worker] [D] DeviceInfoManager 这条只有文件里真有 D 才会出现
