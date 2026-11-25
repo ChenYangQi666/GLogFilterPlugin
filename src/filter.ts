@@ -1,4 +1,4 @@
-import { LevelLetter, LogEntry, MatchMode, QueryNode } from "./types";
+import { LevelLetter, LogEntry, LogKey, MatchMode, QueryNode } from "./types";
 import { parseQuery, QuerySyntaxError } from "./query";
 
 const LEVEL_RANK: Readonly<Record<LevelLetter, number>> = {
@@ -15,10 +15,15 @@ export type FilterOutcome = {
   error: string | null;
 };
 
+export type FilterContext = {
+  newestTimestampMs: number | null;
+};
+
 export function filterEntries(entries: LogEntry[], query: string): FilterOutcome {
   try {
     const node: QueryNode | null = parseQuery(query);
-    const matched: LogEntry[] = node ? entries.filter((entry: LogEntry) => matches(entry, node)) : entries.slice();
+    const context: FilterContext = { newestTimestampMs: findNewestTimestamp(entries) };
+    const matched: LogEntry[] = node ? entries.filter((entry: LogEntry) => matches(entry, node, context)) : entries.slice();
     return { entries: matched, error: null };
   } catch (err: unknown) {
     if (err instanceof QuerySyntaxError) {
@@ -28,21 +33,51 @@ export function filterEntries(entries: LogEntry[], query: string): FilterOutcome
   }
 }
 
-export function matches(entry: LogEntry, node: QueryNode): boolean {
+export function matches(entry: LogEntry, node: QueryNode, context: FilterContext = { newestTimestampMs: null }): boolean {
   switch (node.kind) {
     case "and":
-      return node.items.every((item: QueryNode) => matches(entry, item));
+      return node.items.every((item: QueryNode) => matches(entry, item, context));
     case "or":
-      return node.items.some((item: QueryNode) => matches(entry, item));
+      return node.items.some((item: QueryNode) => matches(entry, item, context));
     case "not":
-      return !matches(entry, node.item);
+      return !matches(entry, node.item, context);
     case "level":
       return LEVEL_RANK[entry.level] >= LEVEL_RANK[node.min];
+    case "age":
+      return matchesAge(entry, node.maxAgeMs, context.newestTimestampMs);
     case "text":
-      return matchText(fieldText(entry, node.key), node.mode, node.value, node.key === "tag");
+      return matchField(entry, node.key, node.mode, node.value);
     default:
       return false;
   }
+}
+
+function findNewestTimestamp(entries: readonly LogEntry[]): number | null {
+  return entries.reduce((newest: number | null, entry: LogEntry): number | null => {
+    if (entry.timestampMs === null) {
+      return newest;
+    }
+    if (newest === null || entry.timestampMs > newest) {
+      return entry.timestampMs;
+    }
+    return newest;
+  }, null);
+}
+
+function matchesAge(entry: LogEntry, maxAgeMs: number, newestTimestampMs: number | null): boolean {
+  if (entry.timestampMs === null || newestTimestampMs === null) {
+    return false;
+  }
+  const ageMs: number = newestTimestampMs - entry.timestampMs;
+  return ageMs <= maxAgeMs;
+}
+
+function matchField(entry: LogEntry, key: LogKey, mode: MatchMode, value: string): boolean {
+  if (key === "thread" && mode === "exact") {
+    return entry.threadId === value || entry.threadName === value;
+  }
+  const ignoreCase: boolean = key === "tag";
+  return matchText(fieldText(entry, key), mode, value, ignoreCase);
 }
 
 function fieldText(entry: LogEntry, key: "tag" | "message" | "line" | "thread"): string {

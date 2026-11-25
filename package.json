@@ -2,7 +2,7 @@
   "name": "glogfilter",
   "displayName": "GLog Filter",
   "description": "按 Android Studio Logcat 规则过滤 Govee 明文 safelog",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "govee-local",
   "private": true,
   "engines": {

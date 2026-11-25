@@ -18,6 +18,7 @@ test("空格分隔的日志头能拆出 tag、级别和线程", () => {
   assert.equal(parsed.entries[0].level, "I");
   assert.equal(parsed.entries[0].threadName, "safelog-writer");
   assert.equal(parsed.entries[0].message, "syncListOrder() 已登");
+  assert.equal(parsed.entries[0].timestampMs, new Date(2026, 10, 23, 15, 45, 0, 455).getTime());
   assert.equal(parsed.entries[1].tag, "AccountSecureStore");
   assert.equal(parsed.entries[1].level, "W");
 });
@@ -27,6 +28,7 @@ test("异常栈并进上一条，过滤时不会丢掉", () => {
   const errorEntry = parsed.entries[2];
   assert.equal(errorEntry.tag, "OrderConfig");
   assert.equal(errorEntry.level, "E");
+  assert.equal(errorEntry.timestampMs, new Date(2026, 10, 23, 15, 45, 0, 457).getTime());
   assert.equal(errorEntry.lines.length, 3);
   assert.match(errorEntry.message, /IllegalStateException/);
   assert.equal(toDisplayRows([errorEntry]).length, 3);

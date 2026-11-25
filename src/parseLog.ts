@@ -8,6 +8,10 @@ import { DisplayRow, LevelLetter, LogEntry, ParseResult } from "./types";
 const HEADER_PATTERN: RegExp =
   /^\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})\s*\[tid-(\d+)\s+([^\]]*)\]\s*\[([VDIWEA])\]\s*(.*)$/;
 
+const TIMESTAMP_PATTERN: RegExp = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})\.(\d{3})$/;
+
+const MONTH_INDEX_OFFSET: number = 1;
+
 const LEVELS: ReadonlySet<string> = new Set(["V", "D", "I", "W", "E", "A"]);
 
 export function parseLog(text: string): ParseResult {
@@ -34,6 +38,7 @@ export function parseLog(text: string): ParseResult {
       level: "I",
       tag: "",
       message: line,
+      timestampMs: null,
       threadId: "",
       threadName: "",
       lines: [line],
@@ -60,10 +65,26 @@ function parseHeader(line: string, lineNumber: number): LogEntry | null {
     level: levelText as LevelLetter,
     tag,
     message,
+    timestampMs: parseTimestamp(matched[1] ?? ""),
     threadId: matched[2],
     threadName: (matched[3] ?? "").trim(),
     lines: [line],
   };
+}
+
+function parseTimestamp(value: string): number | null {
+  const matched: RegExpMatchArray | null = value.match(TIMESTAMP_PATTERN);
+  if (!matched) {
+    return null;
+  }
+  const year: number = Number(matched[1]);
+  const month: number = Number(matched[2]);
+  const day: number = Number(matched[3]);
+  const hour: number = Number(matched[4]);
+  const minute: number = Number(matched[5]);
+  const second: number = Number(matched[6]);
+  const millisecond: number = Number(matched[7]);
+  return new Date(year, month - MONTH_INDEX_OFFSET, day, hour, minute, second, millisecond).getTime();
 }
 
 export function toDisplayRows(entries: LogEntry[]): DisplayRow[] {

@@ -10,7 +10,8 @@ export type QueryNode =
   | { kind: "or"; items: QueryNode[] }
   | { kind: "not"; item: QueryNode }
   | { kind: "text"; key: LogKey; mode: MatchMode; value: string }
-  | { kind: "level"; min: LevelLetter };
+  | { kind: "level"; min: LevelLetter }
+  | { kind: "age"; maxAgeMs: number };
 
 /** 一条日志。续行并进 lines 和 message，过滤时按整条判断。 */
 export type LogEntry = {
@@ -18,6 +19,7 @@ export type LogEntry = {
   level: LevelLetter;
   tag: string;
   message: string;
+  timestampMs: number | null;
   threadId: string;
   threadName: string;
   lines: string[];

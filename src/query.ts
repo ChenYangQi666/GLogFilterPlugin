@@ -1,6 +1,20 @@
 import { LevelLetter, LogKey, MatchMode, QueryNode } from "./types";
 
-const KEYS: ReadonlySet<string> = new Set(["tag", "message", "line", "thread", "level"]);
+const KEYS: ReadonlySet<string> = new Set(["tag", "message", "line", "thread", "level", "age"]);
+
+const MILLISECONDS_PER_SECOND: number = 1000;
+const SECONDS_PER_MINUTE: number = 60;
+const MINUTES_PER_HOUR: number = 60;
+const HOURS_PER_DAY: number = 24;
+
+const AGE_UNIT_MS: Readonly<Record<string, number>> = {
+  s: MILLISECONDS_PER_SECOND,
+  m: SECONDS_PER_MINUTE * MILLISECONDS_PER_SECOND,
+  h: MINUTES_PER_HOUR * SECONDS_PER_MINUTE * MILLISECONDS_PER_SECOND,
+  d: HOURS_PER_DAY * MINUTES_PER_HOUR * SECONDS_PER_MINUTE * MILLISECONDS_PER_SECOND,
+};
+
+const AGE_PATTERN: RegExp = /^(?:\d+[smhd])+$/;
 
 const LEVEL_ALIASES: Readonly<Record<string, LevelLetter>> = {
   V: "V",
@@ -27,8 +41,11 @@ export class QuerySyntaxError extends Error {
 
 /**
  * 空条件表示全部保留。
- * 空格是并且；同一个字段连续写多次是或者：tag:A tag:B。
+ * 空格是并且；同一个字段、同一种匹配连续写多次是或者：tag:A tag:B。
  * 显式 & 不把相同字段折成或者。| 的优先级低于并且。
+ * key:value 精确匹配，key~:value 是正则（不写锚点时相当于包含）。
+ * -key:value 排除精确项，-key~:pattern 排除正则。
+ * age 以文件中最新一条日志的时间为终点。
  */
 export function parseQuery(source: string): QueryNode | null {
   const parser: Parser = new Parser(source);
@@ -142,7 +159,7 @@ class Parser {
       this.index = start;
       return null;
     }
-    let mode: MatchMode = "contains";
+    let mode: MatchMode = "exact";
     if (this.peek() === "~") {
       mode = "regex";
       this.index += 1;
@@ -155,21 +172,43 @@ class Parser {
       return null;
     }
     this.index += 1;
-    const value: string = this.readValue();
+    let value: string = this.readValue();
     if (value.length === 0) {
       throw new QuerySyntaxError("过滤条件缺少内容");
     }
     if (ident === "level") {
-      if (mode !== "contains") {
-        throw new QuerySyntaxError("level 只支持 level:W 这种写法");
+      if (mode === "regex") {
+        throw new QuerySyntaxError("level 只支持 level:debug 这种写法");
       }
       return { kind: "level", min: parseLevel(value) };
     }
+    if (ident === "age") {
+      if (mode === "regex") {
+        throw new QuerySyntaxError("age 只支持 age:30s、age:5m、age:2h、age:1d 这种写法");
+      }
+      return { kind: "age", maxAgeMs: parseAge(value) };
+    }
+    if (mode === "regex") {
+      value = this.joinPipeValue(value);
+    }
     this.validateRegex(mode, value);
-    if (ident === "tag") {
+    if (ident === "tag" && mode !== "regex") {
       return this.finishTagTerm(mode, value);
     }
     return { kind: "text", key: ident as LogKey, mode, value };
+  }
+
+  /** 正则里的竖线属于表达式，除非竖线右边又是一个新的条件。 */
+  private joinPipeValue(first: string): string {
+    const parts: string[] = [first];
+    while (this.consumeTagAlternative()) {
+      const next: string = this.readValue();
+      if (next.length === 0) {
+        throw new QuerySyntaxError("过滤条件缺少内容");
+      }
+      parts.push(next);
+    }
+    return parts.join("|");
   }
 
   /**
@@ -265,7 +304,7 @@ class Parser {
     while (/[A-Za-z]/.test(this.peek())) {
       this.index += 1;
     }
-    return this.source.slice(start, this.index);
+    return this.source.slice(start, this.index).toLowerCase();
   }
 
   /**
@@ -329,6 +368,20 @@ class Parser {
   private isAtEnd(): boolean {
     return this.index >= this.source.length;
   }
+}
+
+function parseAge(value: string): number {
+  const normalized: string = value.toLowerCase();
+  if (!AGE_PATTERN.test(normalized)) {
+    throw new QuerySyntaxError(`无法识别的时间范围 ${value}，请写成 30s、5m、2h 或 1d`);
+  }
+  const parts: readonly string[] = normalized.match(/\d+[smhd]/g) ?? [];
+  return parts.reduce((totalMs: number, part: string): number => {
+    const unit: string = part.slice(-1);
+    const amount: number = Number(part.slice(0, -1));
+    const unitMs: number = AGE_UNIT_MS[unit] ?? 0;
+    return totalMs + amount * unitMs;
+  }, 0);
 }
 
 function parseLevel(value: string): LevelLetter {

@@ -161,7 +161,7 @@ export class LogFilterPanel {
 <body>
   <div class="top">
     <div class="input-wrap">
-      <input id="query" type="text" spellcheck="false" placeholder="tag:OrderConfig tag:AccountSecureStore level:W" />
+      <input id="query" type="text" spellcheck="false" placeholder="level:debug tag:Retrofit age:30m" />
       <ul id="history" class="history"></ul>
       <p id="error" class="error"></p>
     </div>
