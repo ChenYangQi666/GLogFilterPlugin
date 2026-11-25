@@ -1,0 +1,28 @@
+<idea-plugin>
+  <id>com.govee.glogfilter</id>
+  <name>GLog Filter</name>
+  <vendor>govee-local</vendor>
+  <description><![CDATA[
+    在 Android Studio 里按 Logcat 语法过滤 Govee 明文 safelog。
+    支持 tag、message、level、age、is，以及 :、~:、-、-~: 组合。
+  ]]></description>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.androidstudio</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="GLog"
+                anchor="bottom"
+                factoryClass="com.govee.glogfilter.LogFilterToolWindowFactory"
+                icon="AllIcons.Actions.Find"/>
+  </extensions>
+  <actions>
+    <action id="com.govee.glogfilter.OpenLogFilter"
+            class="com.govee.glogfilter.OpenLogFilterAction"
+            text="GLog：过滤当前日志"
+            description="按 Logcat 语法过滤当前明文日志"
+            icon="AllIcons.Actions.Find">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+      <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+      <keyboard-shortcut keymap="$default" first-keystroke="alt shift G"/>
+    </action>
+  </actions>
+</idea-plugin>
