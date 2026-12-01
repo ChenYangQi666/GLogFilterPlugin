@@ -48,7 +48,7 @@ class LogFilterPanel(private val project: Project) {
     private val errorLabel: JBLabel = JBLabel()
     private val listModel: DefaultListModel<DisplayRow> = DefaultListModel()
     private val rowList: JBList<DisplayRow> = JBList(listModel)
-    private val statusLabel: JBLabel = JBLabel("打开 .log 文件后，用 Tools → GLog：过滤当前日志")
+    private val statusLabel: JBLabel = JBLabel("打开 .log 或 .logcompr 文件后，用 Tools → GLog：过滤当前日志")
     private val updateButton: JButton = JButton("更新")
     private var currentFile: VirtualFile? = null
     private var requestId: Int = 0

@@ -1,6 +1,6 @@
 # GLog Filter
 
-在 Android Studio 里按 Logcat 语法过滤 Govee 明文 safelog。
+在 Android Studio 里按 Logcat 语法过滤 Govee `.log` 和 `.logcompr` safelog。
 
 当前安装包面向 Android Studio 2026.2（平台号 262）和 2026.3。本机已安装的 Android Studio 2026.2 可以直接装。
 
@@ -16,7 +16,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 如果 Android Studio 不在默认位置，改 `gradle.properties` 里的 `androidStudioPath`。
 
-安装包在 `build/distributions/glogfilter-0.2.1.zip`。
+安装包在 `build/distributions/glogfilter-0.2.2.zip`。
 
 ## 安装
 
@@ -26,7 +26,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 ## 使用
 
-打开明文 `.log`，菜单 **Tools → GLog：过滤当前日志**，或按 `Alt+Shift+G`。底部出现 GLog 窗口。输入条件后回车，或点「更新」。点某一行会打开原文件并定位到该行。加密的 `.logcompr` 不能过滤。
+打开 `.log` 或 `.logcompr`，菜单 **Tools → GLog：过滤当前日志**，或按 `Alt+Shift+G`。底部出现 GLog 窗口。输入条件后回车，或点「更新」。点某一行会打开原文件并定位到该行。
 
 ```text
 level:debug tag:Retrofit

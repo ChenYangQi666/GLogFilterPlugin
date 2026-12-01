@@ -3,7 +3,7 @@
   <name>GLog Filter</name>
   <vendor>govee-local</vendor>
   <description><![CDATA[
-    在 Android Studio 里按 Logcat 语法过滤 Govee 明文 safelog。
+    在 Android Studio 里按 Logcat 语法过滤 Govee .log 和 .logcompr safelog。
     支持 tag、message、level、age、is，以及 :、~:、-、-~: 组合。
   ]]></description>
   <depends>com.intellij.modules.platform</depends>
@@ -18,7 +18,7 @@
     <action id="com.govee.glogfilter.OpenLogFilter"
             class="com.govee.glogfilter.OpenLogFilterAction"
             text="GLog：过滤当前日志"
-            description="按 Logcat 语法过滤当前明文日志"
+            description="按 Logcat 语法过滤当前 .log 或 .logcompr 日志"
             icon="AllIcons.Actions.Find">
       <add-to-group group-id="ToolsMenu" anchor="last"/>
       <add-to-group group-id="EditorPopupMenu" anchor="last"/>

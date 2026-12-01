@@ -14,7 +14,7 @@ internal object LogFilterCoordinator {
             panel.load(pending)
             return
         }
-        val selected: VirtualFile? = findPlainLog(project)
+        val selected: VirtualFile? = findSupportedLog(project)
         if (selected != null) {
             panel.load(selected)
         }

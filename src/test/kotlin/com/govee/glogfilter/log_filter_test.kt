@@ -5,9 +5,22 @@ import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+
+class LogFileSupportTest {
+    @Test
+    fun supportsLogAndLogComprExtensionsCaseInsensitively() {
+        assertTrue(isSupportedLogExtension("log"))
+        assertTrue(isSupportedLogExtension("LOG"))
+        assertTrue(isSupportedLogExtension("logcompr"))
+        assertTrue(isSupportedLogExtension("LogCompr"))
+        assertFalse(isSupportedLogExtension("txt"))
+        assertFalse(isSupportedLogExtension(null))
+    }
+}
 
 class LogFilterTest {
     @Test
