@@ -1,7 +1,0 @@
-src/**
-out/test/**
-tsconfig.json
-**/*.map
-.gitignore
-sample/**
-.vscode/**

@@ -16,7 +16,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 如果 Android Studio 不在默认位置，改 `gradle.properties` 里的 `androidStudioPath`。
 
-安装包在 `build/distributions/glogfilter-0.2.2.zip`。
+安装包在 `build/distributions/glogfilter-0.3.0.zip`。
 
 ## 安装
 
@@ -27,6 +27,8 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ## 使用
 
 打开 `.log` 或 `.logcompr`，菜单 **Tools → GLog：过滤当前日志**，或按 `Alt+Shift+G`。底部出现 GLog 窗口。输入条件后回车，或点「更新」。点某一行会打开原文件并定位到该行。
+
+在过滤结果中按 `Command+F`（macOS）或 `Ctrl+F`（Windows/Linux）可再次查找正文。支持区分大小写、全词和正则，显示当前匹配/总匹配数；Enter、上下按钮或 Shift+Enter 可循环定位，Esc 关闭查找栏。查找只高亮和跳转，不会再次过滤结果。
 
 ```text
 level:debug tag:Retrofit
