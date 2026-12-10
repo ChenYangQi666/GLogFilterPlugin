@@ -1,4 +1,9 @@
 node_modules/
 out/
+build/
+.gradle/
+.intellij/
+.intellijPlatform/
+.kotlin/
 *.vsix
 .DS_Store

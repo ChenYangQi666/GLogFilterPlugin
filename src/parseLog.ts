@@ -10,8 +10,6 @@ const HEADER_PATTERN: RegExp =
 
 const TIMESTAMP_PATTERN: RegExp = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})\.(\d{3})$/;
 
-const MONTH_INDEX_OFFSET: number = 1;
-
 const LEVELS: ReadonlySet<string> = new Set(["V", "D", "I", "W", "E", "A"]);
 
 export function parseLog(text: string): ParseResult {
@@ -84,7 +82,22 @@ function parseTimestamp(value: string): number | null {
   const minute: number = Number(matched[5]);
   const second: number = Number(matched[6]);
   const millisecond: number = Number(matched[7]);
-  return new Date(year, month - MONTH_INDEX_OFFSET, day, hour, minute, second, millisecond).getTime();
+  const date: Date = new Date(year, month - 1, day, hour, minute, second, millisecond);
+  if (year >= 0 && year <= 99) {
+    date.setFullYear(year);
+  }
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day ||
+    date.getHours() !== hour ||
+    date.getMinutes() !== minute ||
+    date.getSeconds() !== second ||
+    date.getMilliseconds() !== millisecond
+  ) {
+    return null;
+  }
+  return date.getTime();
 }
 
 export function toDisplayRows(entries: LogEntry[]): DisplayRow[] {

@@ -231,6 +231,52 @@ test("非法时间和 level 正则会被拒绝", () => {
   assert.throws(() => parseQuery("age:10"), /无法识别的时间范围/);
   assert.throws(() => parseQuery("age~:1m"), /age 只支持/);
   assert.throws(() => parseQuery("level~:debug"), /level 只支持/);
+  assert.throws(() => parseQuery("is:verbosee"), /无法识别的 is 条件/);
+  assert.throws(() => parseQuery("is~:debug"), /is 只支持/);
   const bad = filterEntries(ALL, "age:10x");
   assert.match(bad.error ?? "", /无法识别的时间范围/);
+});
+
+test("is 只保留精确级别，而 level 保留更严重级别", () => {
+  const debug = entry({ level: "D", tag: "Retrofit", message: "ok" });
+  const info = entry({ level: "I", tag: "Retrofit", message: "ok" });
+  const error = entry({ level: "E", tag: "Other", message: "ok" });
+  const rows = [debug, info, error];
+
+  const exact = filterEntries(rows, "is:Debug");
+  assert.equal(exact.error, null);
+  assert.deepEqual(exact.entries.map((item: LogEntry) => item.level), ["D"]);
+
+  const combined = filterEntries(rows, "is:debug tag:Retrofit");
+  assert.deepEqual(combined.entries, [debug]);
+
+  const either = filterEntries(rows, "is:debug|info");
+  assert.deepEqual(either.entries.map((item: LogEntry) => item.level), ["D", "I"]);
+});
+
+test("is:crash 和 is:stacktrace 按级别及续行内容判断", () => {
+  const crash = entry({
+    level: "E",
+    message: "写入失败\njava.lang.IllegalStateException",
+    lines: ["header", "java.lang.IllegalStateException"],
+  });
+  const plainError = entry({ level: "E", message: "写入失败", lines: ["header"] });
+  const stackInfo = entry({
+    level: "I",
+    message: "调用栈",
+    lines: ["header", "\tat com.govee.OrderConfig.write"],
+  });
+
+  assert.deepEqual(filterEntries([crash, plainError, stackInfo], "is:crash").entries, [crash]);
+  assert.deepEqual(filterEntries([crash, plainError, stackInfo], "is:stacktrace").entries, [crash, stackInfo]);
+});
+
+test("line 和 thread 正则可以匹配完整日志", () => {
+  const withLines = {
+    ...ORDER_E,
+    lines: ["header", "java.lang.IllegalStateException: boom"],
+  };
+  const outcome = filterEntries([withLines], "line~:IllegalStateException thread:safelog-writer");
+  assert.equal(outcome.error, null);
+  assert.deepEqual(outcome.entries, [withLines]);
 });

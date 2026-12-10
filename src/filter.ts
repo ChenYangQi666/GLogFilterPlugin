@@ -1,4 +1,4 @@
-import { LevelLetter, LogEntry, LogKey, MatchMode, QueryNode } from "./types";
+import { IsTarget, LevelLetter, LogEntry, LogKey, MatchMode, QueryNode } from "./types";
 import { parseQuery, QuerySyntaxError } from "./query";
 
 const LEVEL_RANK: Readonly<Record<LevelLetter, number>> = {
@@ -45,6 +45,8 @@ export function matches(entry: LogEntry, node: QueryNode, context: FilterContext
       return LEVEL_RANK[entry.level] >= LEVEL_RANK[node.min];
     case "age":
       return matchesAge(entry, node.maxAgeMs, context.newestTimestampMs);
+    case "is":
+      return matchesIs(entry, node.target);
     case "text":
       return matchField(entry, node.key, node.mode, node.value);
     default:
@@ -70,6 +72,24 @@ function matchesAge(entry: LogEntry, maxAgeMs: number, newestTimestampMs: number
   }
   const ageMs: number = newestTimestampMs - entry.timestampMs;
   return ageMs <= maxAgeMs;
+}
+
+function matchesIs(entry: LogEntry, target: IsTarget): boolean {
+  switch (target.kind) {
+    case "level":
+      return entry.level === target.level;
+    case "crash":
+      return (entry.level === "E" || entry.level === "A") && hasStackTrace(entry);
+    case "stacktrace":
+      return hasStackTrace(entry);
+  }
+}
+
+function hasStackTrace(entry: LogEntry): boolean {
+  if (entry.lines.length > 1) {
+    return true;
+  }
+  return entry.message.includes("Exception") || entry.message.includes("\tat ");
 }
 
 function matchField(entry: LogEntry, key: LogKey, mode: MatchMode, value: string): boolean {

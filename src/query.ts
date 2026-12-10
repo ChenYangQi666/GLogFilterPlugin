@@ -1,6 +1,6 @@
-import { LevelLetter, LogKey, MatchMode, QueryNode } from "./types";
+import { IsTarget, LevelLetter, LogKey, MatchMode, QueryNode } from "./types";
 
-const KEYS: ReadonlySet<string> = new Set(["tag", "message", "line", "thread", "level", "age"]);
+const KEYS: ReadonlySet<string> = new Set(["tag", "message", "line", "thread", "level", "age", "is"]);
 
 const MILLISECONDS_PER_SECOND: number = 1000;
 const SECONDS_PER_MINUTE: number = 60;
@@ -188,6 +188,12 @@ class Parser {
       }
       return { kind: "age", maxAgeMs: parseAge(value) };
     }
+    if (ident === "is") {
+      if (mode === "regex") {
+        throw new QuerySyntaxError("is 只支持 is:debug、is:crash、is:stacktrace 这种写法");
+      }
+      return this.finishIsTerm(value);
+    }
     if (mode === "regex") {
       value = this.joinPipeValue(value);
     }
@@ -196,6 +202,25 @@ class Parser {
       return this.finishTagTerm(mode, value);
     }
     return { kind: "text", key: ident as LogKey, mode, value };
+  }
+
+  /** is:debug|info 是多个精确条件。右边如果是另一个字段，则交给外层或运算。 */
+  private finishIsTerm(first: string): QueryNode {
+    const values: string[] = [first];
+    while (this.consumeTagAlternative()) {
+      const next: string = this.readValue();
+      if (next.length === 0) {
+        throw new QuerySyntaxError("过滤条件缺少内容");
+      }
+      values.push(next);
+    }
+    const nodes: QueryNode[] = values.map((item: string): QueryNode => {
+      return { kind: "is", target: parseIs(item) };
+    });
+    if (nodes.length === 1) {
+      return nodes[0];
+    }
+    return { kind: "or", items: nodes };
   }
 
   /** 正则里的竖线属于表达式，除非竖线右边又是一个新的条件。 */
@@ -390,6 +415,21 @@ function parseLevel(value: string): LevelLetter {
     throw new QuerySyntaxError(`无法识别的级别 ${value}`);
   }
   return level;
+}
+
+function parseIs(value: string): IsTarget {
+  const normalized: string = value.toLowerCase();
+  if (normalized === "crash") {
+    return { kind: "crash" };
+  }
+  if (normalized === "stacktrace") {
+    return { kind: "stacktrace" };
+  }
+  const level: LevelLetter | undefined = LEVEL_ALIASES[value.toUpperCase()];
+  if (!level) {
+    throw new QuerySyntaxError(`无法识别的 is 条件 ${value}，请写成 is:debug、is:crash 或 is:stacktrace`);
+  }
+  return { kind: "level", level };
 }
 
 function foldSameKey(items: QueryNode[]): QueryNode {

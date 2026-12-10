@@ -2,13 +2,18 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
   height: 100%;
-  background: #1e1e1e;
-  color: #d4d4d4;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: hidden;
+  background: var(--vscode-editor-background, #1e1e1e);
+  color: var(--vscode-editor-foreground, #d4d4d4);
+  font-family: var(--vscode-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
 }
 
 body {
@@ -17,38 +22,43 @@ body {
 }
 
 .top {
-  display: grid;
-  grid-template-columns: 1fr minmax(280px, 680px) auto;
-  column-gap: 16px;
-  align-items: start;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   padding: 10px 12px 4px;
 }
 
 .input-wrap {
-  grid-column: 2;
   position: relative;
+  flex: 1;
+  min-width: 0;
 }
 
 input {
   width: 100%;
   height: 28px;
   padding: 0 8px;
-  border: 1px solid #3c3c3c;
+  border: 1px solid var(--vscode-input-border, #3c3c3c);
   border-radius: 2px;
-  background: #3c3c3c;
-  color: #d4d4d4;
+  background: var(--vscode-input-background, #3c3c3c);
+  color: var(--vscode-input-foreground, #d4d4d4);
+  font-family: var(--vscode-font-family, inherit);
   font-size: 13px;
 }
 
 input:focus {
   outline: none;
-  border-color: #007fd4;
+  border-color: var(--vscode-focusBorder, #007fd4);
+}
+
+input.invalid {
+  border-color: var(--vscode-inputValidation-errorBorder, #f48771);
 }
 
 .history {
   display: none;
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   top: 30px;
   left: 0;
   right: 0;
@@ -57,8 +67,8 @@ input:focus {
   margin: 0;
   padding: 4px 0;
   list-style: none;
-  background: #252526;
-  border: 1px solid #007fd4;
+  background: var(--vscode-editorWidget-background, #252526);
+  border: 1px solid var(--vscode-focusBorder, #007fd4);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
@@ -72,48 +82,104 @@ input:focus {
   padding: 4px 8px;
   border: 0;
   background: transparent;
-  color: #d4d4d4;
+  color: var(--vscode-editor-foreground, #d4d4d4);
   text-align: left;
   font-size: 13px;
   cursor: pointer;
 }
 
-.history button:hover,
-.history button.active {
-  background: #094771;
+.history button:hover {
+  background: var(--vscode-list-hoverBackground, #2a2d2e);
 }
 
-.update {
-  grid-column: 3;
-  justify-self: end;
+.button {
   height: 28px;
-  padding: 0 14px;
-  border: 0;
+  padding: 0 12px;
+  border: 1px solid var(--vscode-button-border, transparent);
   border-radius: 2px;
-  background: #0e639c;
-  color: #ffffff;
+  background: var(--vscode-button-secondaryBackground, #3a3d41);
+  color: var(--vscode-button-secondaryForeground, #cccccc);
   font-size: 13px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.update:hover {
-  background: #1177bb;
+.button:hover {
+  background: var(--vscode-button-secondaryHoverBackground, #45494e);
+}
+
+.button.primary {
+  background: var(--vscode-button-background, #0e639c);
+  color: var(--vscode-button-foreground, #ffffff);
+}
+
+.button.primary:hover {
+  background: var(--vscode-button-hoverBackground, #1177bb);
+}
+
+.button.compact {
+  min-width: 28px;
+  padding: 0 7px;
 }
 
 .error {
-  grid-column: 2;
   min-height: 18px;
   margin: 4px 0 0;
-  color: #f48771;
+  color: var(--vscode-errorForeground, #f48771);
   font-size: 12px;
 }
 
+.find-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 12px 6px;
+}
+
+.find-bar input {
+  width: min(420px, 42vw);
+}
+
+.toggle {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--vscode-foreground, #cccccc);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: var(--vscode-toolbar-hoverBackground, rgba(90, 93, 94, 0.31));
+}
+
+.toggle.active {
+  border-color: var(--vscode-focusBorder, #007fd4);
+  background: var(--vscode-inputOption-activeBackground, rgba(0, 127, 212, 0.4));
+  color: var(--vscode-inputOption-activeForeground, #ffffff);
+}
+
+.find-count {
+  min-width: 64px;
+  padding: 0 6px;
+  color: var(--vscode-descriptionForeground, #9d9d9d);
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .list {
+  position: relative;
   flex: 1;
   overflow: auto;
-  background: #1e1e1e;
-  font-family: Menlo, Consolas, "Courier New", monospace;
-  font-size: 12px;
+  background: var(--vscode-editor-background, #1e1e1e);
+  font-family: var(--vscode-editor-font-family, Menlo, Consolas, "Courier New", monospace);
+  font-size: var(--vscode-editor-font-size, 12px);
+  outline: none;
 }
 
 .spacer {
@@ -124,49 +190,120 @@ input:focus {
 .row {
   height: 20px;
   line-height: 20px;
+  padding-right: 24px;
   white-space: pre;
-  cursor: pointer;
+  cursor: default;
 }
 
 .row:hover {
-  background: #2a2d2e;
+  background: var(--vscode-list-hoverBackground, #2a2d2e);
+}
+
+.row.selected {
+  background: var(--vscode-list-inactiveSelectionBackground, #37373d);
+}
+
+.row.selected:focus-within {
+  background: var(--vscode-list-activeSelectionBackground, #094771);
 }
 
 .line-no {
   display: inline-block;
   width: 4.5rem;
   margin-right: 12px;
-  color: #858585;
+  color: var(--vscode-editorLineNumber-foreground, #858585);
   text-align: right;
+  user-select: none;
 }
 
-/* Android Studio Darcula Logcat 正文色：LOGCAT_V2_MESSAGE_* */
-.row.V {
-  color: #bbbbbb;
+.search-highlight {
+  border-radius: 1px;
+  background: #7a6400;
+  color: #ffffff;
 }
 
-.row.D {
-  color: #299999;
+.search-highlight.current {
+  background: #b56a00;
+  color: #ffffff;
 }
 
-.row.I {
-  color: #abc023;
+.search-zero {
+  display: inline-block;
+  width: 0;
+  height: 16px;
+  border-left: 2px solid #ffb84d;
+  vertical-align: -3px;
 }
 
-.row.W {
-  color: #bbb529;
-}
-
-.row.E,
-.row.A {
-  color: #ff6b68;
+.list[data-empty="true"]::after {
+  content: "没有匹配的日志";
+  position: sticky;
+  top: 12px;
+  left: 16px;
+  display: block;
+  width: max-content;
+  color: var(--vscode-descriptionForeground, #858585);
+  font-family: var(--vscode-font-family, sans-serif);
+  font-size: 13px;
 }
 
 .footer {
   height: 26px;
   padding: 0 12px;
-  border-top: 1px solid #2b2b2b;
-  color: #858585;
+  border-top: 1px solid var(--vscode-panel-border, #2b2b2b);
+  color: var(--vscode-descriptionForeground, #858585);
   font-size: 12px;
   line-height: 26px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 与 Android Studio 插件一致的级别颜色，先使用深色主题色。 */
+.row.V {
+  color: #9a9a9a;
+}
+
+.row.D {
+  color: #79b8ff;
+}
+
+.row.I {
+  color: #7ee787;
+}
+
+.row.W {
+  color: #d4a72c;
+}
+
+.row.E {
+  color: #ff7b72;
+}
+
+.row.A {
+  color: #d2a8ff;
+}
+
+body[data-vscode-theme-kind="vscode-light"] .row.V {
+  color: #6b6b6b;
+}
+
+body[data-vscode-theme-kind="vscode-light"] .row.D {
+  color: #1f6feb;
+}
+
+body[data-vscode-theme-kind="vscode-light"] .row.I {
+  color: #1a7f37;
+}
+
+body[data-vscode-theme-kind="vscode-light"] .row.W {
+  color: #9a6700;
+}
+
+body[data-vscode-theme-kind="vscode-light"] .row.E {
+  color: #cf222e;
+}
+
+body[data-vscode-theme-kind="vscode-light"] .row.A {
+  color: #8250df;
 }

@@ -5,3 +5,8 @@ tsconfig.json
 .gitignore
 sample/**
 .vscode/**
+.gradle/**
+.intellijPlatform/**
+.kotlin/**
+build/**
+*.vsix

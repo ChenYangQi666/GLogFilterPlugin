@@ -44,3 +44,9 @@ test("Tab 紧贴时间戳的旧格式也能解析", () => {
   assert.equal(parsed.entries[0].threadId, "9");
   assert.equal(parsed.entries[0].threadName, "worker");
 });
+
+test("非法日历时间不会被 JS 自动进位成有效时间", () => {
+  const line = "2026-02-30 15:45:00.455 [tid-1 main] [I] OrderConfig message";
+  const parsed = parseLog(line);
+  assert.equal(parsed.entries[0].timestampMs, null);
+});

@@ -1,33 +1,36 @@
 import * as vscode from "vscode";
-import { LogFilterPanel } from "./panel";
+import { isSupportedLogUri, LogEditorProvider, resolveActiveLogUri } from "./panel";
 
-export function activate(context: vscode.ExtensionContext): void {
+export function activate(context: vscode.ExtensionContext): LogEditorProvider {
+  const provider: LogEditorProvider = new LogEditorProvider(context);
+  context.subscriptions.push(provider.register());
+  context.subscriptions.push(
+    vscode.commands.registerCommand("glogfilter.find", () => {
+      provider.focusFind();
+    }),
+  );
   context.subscriptions.push(
     vscode.commands.registerCommand("glogfilter.open", (resource: unknown) => {
       const uri: vscode.Uri | undefined = resolveUri(resource);
       if (!uri) {
-        void vscode.window.showWarningMessage("请先打开一个 .log 文件");
+        void vscode.window.showWarningMessage("请先打开一个 .log 或 .logcompr 文件");
         return;
       }
-      const filePath: string = uri.fsPath.toLowerCase();
-      if (filePath.endsWith(".logcompr")) {
-        void vscode.window.showWarningMessage("加密日志不能过滤，请打开明文 .log");
+      if (!isSupportedLogUri(uri)) {
+        void vscode.window.showWarningMessage("请打开 .log 或 .logcompr 日志文件");
         return;
       }
-      if (!filePath.endsWith(".log")) {
-        void vscode.window.showWarningMessage("请打开明文 safelog（.log）");
-        return;
-      }
-      LogFilterPanel.open(context, uri);
+      void provider.open(uri).then(undefined, (err: unknown) => {
+        const detail: string = err instanceof Error ? err.message : "未知错误";
+        void vscode.window.showWarningMessage(`无法打开 GLog 视图：${detail}`);
+      });
     }),
   );
+  return provider;
 }
 
 export function deactivate(): void {}
 
 function resolveUri(resource: unknown): vscode.Uri | undefined {
-  if (resource instanceof vscode.Uri) {
-    return resource;
-  }
-  return vscode.window.activeTextEditor?.document.uri;
+  return resolveActiveLogUri(resource);
 }

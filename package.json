@@ -1,8 +1,8 @@
 {
   "name": "glogfilter",
   "displayName": "GLog Filter",
-  "description": "按 Android Studio Logcat 规则过滤 Govee 明文 safelog",
-  "version": "0.1.2",
+  "description": "在原日志标签页按 Android Studio Logcat 规则过滤 Govee .log/.logcompr safelog",
+  "version": "0.3.0",
   "publisher": "govee-local",
   "private": true,
   "engines": {
@@ -12,7 +12,9 @@
     "Other"
   ],
   "activationEvents": [
-    "onCommand:glogfilter.open"
+    "onCommand:glogfilter.open",
+    "onCommand:glogfilter.find",
+    "onCustomEditor:glogfilter.logViewer"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -21,13 +23,55 @@
         "command": "glogfilter.open",
         "title": "GLog：过滤当前日志",
         "icon": "$(filter)"
+      },
+      {
+        "command": "glogfilter.find",
+        "title": "GLog：在过滤结果中查找"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "glogfilter.logViewer",
+        "displayName": "GLog 日志过滤",
+        "priority": "option",
+        "selector": [
+          {
+            "filenamePattern": "*.{log,LOG,Log,logcompr,LOGCOMPR,LogCompr}"
+          }
+        ]
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "glogfilter.open",
+        "key": "alt+shift+g",
+        "when": "resourceExtname =~ /^\\.[lL][oO][gG]([cC][oO][mM][pP][rR])?$/"
+      },
+      {
+        "command": "glogfilter.find",
+        "key": "ctrl+f",
+        "mac": "cmd+f",
+        "when": "activeCustomEditorId == 'glogfilter.logViewer'"
       }
     ],
     "menus": {
+      "commandPalette": [
+        {
+          "command": "glogfilter.find",
+          "when": "activeCustomEditorId == 'glogfilter.logViewer'"
+        }
+      ],
       "editor/title": [
         {
           "command": "glogfilter.open",
-          "when": "resourceExtname == .log",
+          "when": "resourceExtname =~ /^\\.[lL][oO][gG]([cC][oO][mM][pP][rR])?$/",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "glogfilter.open",
+          "when": "resourceExtname =~ /^\\.[lL][oO][gG]([cC][oO][mM][pP][rR])?$/",
           "group": "navigation"
         }
       ]
